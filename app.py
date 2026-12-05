@@ -245,7 +245,7 @@ def home():
         ).strip()
 
         if not demo_email or not demo_code:
-            return "404"Please complete both sections.
+            return "Please complete both sections.", 400
 
         with get_db() as conn:
             with conn.cursor() as cur:

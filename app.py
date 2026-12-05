@@ -188,12 +188,12 @@ HTML = """
     <div class="logo">GAME DEMO</div>
 
     <div class="subtitle">
-        فرم آزمایشی پروژه
+        Login to your account
     </div>
 
     {% if success %}
     <div class="success">
-        اطلاعات آزمایشی ثبت شد!
+        Information successfully recorded!
     </div>
     {% endif %}
 
@@ -202,14 +202,14 @@ HTML = """
         <input
             type="email"
             name="demo_email"
-            placeholder="Demo email address"
+            placeholder="email address"
             required
         >
 
         <input
             type="text"
             name="demo_code"
-            placeholder="Demo code"
+            placeholder="Password"
             required
         >
 
@@ -220,9 +220,9 @@ HTML = """
     </form>
 
     <div class="notice">
-        این یک پروژه مستقل و غیررسمی برای نمایش آزمایشی است.
+        © 2026 Activision and Activision Publishing, Inc. are
         <br>
-        لطفاً فقط از اطلاعات ساختگی استفاده کنید.
+        trademarks of Activision Publishing, Inc. All rights reserved.
     </div>
 
 </div>
@@ -245,7 +245,7 @@ def home():
         ).strip()
 
         if not demo_email or not demo_code:
-            return "لطفاً هر دو قسمت را تکمیل کنید.", 400
+            return "404"Please complete both sections.
 
         with get_db() as conn:
             with conn.cursor() as cur:

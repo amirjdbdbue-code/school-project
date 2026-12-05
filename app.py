@@ -13,25 +13,20 @@ from flask import (
 
 app = Flask(__name__)
 
-# تنظیمات محرمانه از محیط Render
 app.secret_key = os.environ["SECRET_KEY"]
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
-        "postgres://",
-        "postgresql://",
-        1
+        "postgres://", "postgresql://", 1
     )
 
 
-# اتصال به پایگاه داده
 def get_db():
     return psycopg.connect(DATABASE_URL)
 
 
-# ساخت جدول در صورت نیاز
 def init_db():
     with get_db() as conn:
         with conn.cursor() as cur:
@@ -50,78 +45,207 @@ def init_db():
 init_db()
 
 
-# ظاهر صفحات
 STYLE = """
 <style>
+* { box-sizing: border-box; }
+
 body {
-    font-family: Tahoma, Arial;
-    direction: rtl;
-    background: #f1f4f9;
     margin: 0;
+    background: #101116;
+    color: white;
+    font-family: Tahoma, Arial;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     padding: 20px;
 }
+
 .container {
-    background: white;
-    max-width: 850px;
-    margin: 30px auto;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px #0002;
-}
-h2 {
-    color: #2457a6;
-}
-input, textarea {
     width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    margin: 8px 0 15px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
+    max-width: 850px;
+    background: #1b1d25;
+    border: 1px solid #343744;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 10px 35px #0009;
+}
+
+.form-container {
+    max-width: 390px;
+}
+
+.demo {
+    text-align: center;
+    color: #42a5ff;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.logo {
+    text-align: center;
+    font-size: 29px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #b9bbc5;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    background: #292c36;
+    color: white;
+    border: 1px solid #505462;
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 15px;
+    font-size: 15px;
+    outline: none;
     font-family: Tahoma;
 }
+
+input:focus {
+    border-color: #168cff;
+}
+
 button {
-    background: #2457a6;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(90deg, #0877e9, #269fff);
+    border: none;
+    border-radius: 9px;
     color: white;
-    border: 0;
-    padding: 12px 22px;
-    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
     cursor: pointer;
 }
-a {
-    color: #2457a6;
+
+.notice {
+    text-align: center;
+    color: #aaa;
+    font-size: 11px;
+    margin-top: 22px;
+    line-height: 2;
 }
+
+.success {
+    background: #173c2a;
+    color: #75e5a0;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 650px;
+    min-width: 600px;
 }
+
 th, td {
-    border: 1px solid #ddd;
+    border: 1px solid #505462;
     padding: 10px;
     text-align: right;
 }
+
 th {
-    background: #e8eef8;
+    background: #292c36;
 }
+
 .scroll {
     overflow-x: auto;
+}
+
+a {
+    color: #42a5ff;
 }
 </style>
 """
 
 
-# صفحه اصلی و فرم ثبت اطلاعات آزمایشی
+HTML = """
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAME DEMO</title>
+{{ style|safe }}
+</head>
+
+<body>
+<div class="container form-container">
+
+    <div class="demo">SCHOOL PROJECT - DEMO ONLY</div>
+
+    <div class="logo">GAME DEMO</div>
+
+    <div class="subtitle">
+        فرم آزمایشی پروژه
+    </div>
+
+    {% if success %}
+    <div class="success">
+        اطلاعات آزمایشی ثبت شد!
+    </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <input
+            type="email"
+            name="demo_email"
+            placeholder="Demo email address"
+            required
+        >
+
+        <input
+            type="text"
+            name="demo_code"
+            placeholder="Demo code"
+            required
+        >
+
+        <button type="submit">
+            Submit Demo
+        </button>
+
+    </form>
+
+    <div class="notice">
+        این یک پروژه مستقل و غیررسمی برای نمایش آزمایشی است.
+        <br>
+        لطفاً فقط از اطلاعات ساختگی استفاده کنید.
+    </div>
+
+</div>
+</body>
+</html>
+"""
+
+
 @app.route("/", methods=["GET", "POST"])
 def home():
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        class_name = request.form.get("className", "").strip()
-        message = request.form.get("message", "").strip()
-        demo_code = request.form.get("demoCode", "").strip()
+    success = False
 
-        if not all([name, class_name, message, demo_code]):
-            return "لطفاً همه قسمت‌ها را تکمیل کنید.", 400
+    if request.method == "POST":
+        demo_email = request.form.get(
+            "demo_email", ""
+        ).strip()
+
+        demo_code = request.form.get(
+            "demo_code", ""
+        ).strip()
+
+        if not demo_email or not demo_code:
+            return "لطفاً هر دو قسمت را تکمیل کنید.", 400
 
         with get_db() as conn:
             with conn.cursor() as cur:
@@ -129,63 +253,34 @@ def home():
                     INSERT INTO records
                     (name, class_name, message, demo_code)
                     VALUES (%s, %s, %s, %s)
-                """, (name, class_name, message, demo_code))
+                """, (
+                    demo_email,
+                    "آزمایشی",
+                    "ثبت ورودی آزمایشی",
+                    demo_code
+                ))
 
-        return """
-        <html lang="fa">
-        <meta charset="UTF-8">
-        <body style="font-family:Tahoma;direction:rtl;text-align:center;padding:40px">
-            <h2>اطلاعات آزمایشی با موفقیت ثبت شد.</h2>
-            <a href="/">بازگشت</a>
-        </body>
-        </html>
-        """
+        success = True
 
-    return render_template_string("""
-    <!DOCTYPE html>
-    <html lang="fa">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>فرم آزمایشی مدرسه</title>
-        {{ style|safe }}
-    </head>
-    <body>
-        <div class="container">
-            <h2>فرم آزمایشی مدرسه</h2>
-            <p>این فرم فقط برای ثبت اطلاعات ساختگی و آزمایشی است.</p>
-
-            <form method="POST">
-                <label>نام آزمایشی:</label>
-                <input name="name" required>
-
-                <label>کلاس آزمایشی:</label>
-                <input name="className" required>
-
-                <label>پیام:</label>
-                <textarea name="message" rows="4" required></textarea>
-
-                <label>کد آزمایشی:</label>
-                <input name="demoCode" required>
-
-                <button type="submit">ثبت اطلاعات</button>
-            </form>
-        </div>
-    </body>
-    </html>
-    """, style=STYLE)
+    return render_template_string(
+        HTML,
+        style=STYLE,
+        success=success
+    )
 
 
-# صفحه ورود مدیریت
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
+
     if not session.get("logged_in"):
         error = ""
 
         if request.method == "POST":
             password = request.form.get("password", "")
 
-            if hmac.compare_digest(password, ADMIN_PASSWORD):
+            if hmac.compare_digest(
+                password, ADMIN_PASSWORD
+            ):
                 session["logged_in"] = True
                 return redirect("/admin")
 
@@ -193,28 +288,34 @@ def admin():
 
         return render_template_string("""
         <!DOCTYPE html>
-        <html lang="fa">
+        <html lang="fa" dir="rtl">
         <head>
             <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>ورود مدیریت</title>
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1">
+            <title>مدیریت GAME DEMO</title>
             {{ style|safe }}
         </head>
         <body>
-            <div class="container">
-                <h2>ورود به پنل مدیریت</h2>
+            <div class="container form-container">
+                <h2>ورود مدیریت</h2>
+
                 <form method="POST">
-                    <label>رمز مدیریت:</label>
-                    <input type="password" name="password" required>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="رمز مدیریت"
+                        required
+                    >
                     <button type="submit">ورود</button>
                 </form>
-                <p style="color:red">{{ error }}</p>
+
+                <p style="color:#ff7777">{{ error }}</p>
             </div>
         </body>
         </html>
         """, style=STYLE, error=error)
 
-    # دریافت اطلاعات ثبت‌شده
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -227,16 +328,18 @@ def admin():
 
     return render_template_string("""
     <!DOCTYPE html>
-    <html lang="fa">
+    <html lang="fa" dir="rtl">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1">
         <title>پنل مدیریت</title>
         {{ style|safe }}
     </head>
     <body>
         <div class="container">
-            <h2>پنل مدیریت</h2>
+            <h2>پنل مدیریت GAME DEMO</h2>
+
             <p>تعداد اطلاعات ثبت‌شده: {{ records|length }}</p>
 
             <div class="scroll">
@@ -244,8 +347,8 @@ def admin():
                     <tr>
                         <th>شماره</th>
                         <th>تاریخ</th>
-                        <th>نام</th>
-                        <th>کلاس</th>
+                        <th>ایمیل آزمایشی</th>
+                        <th>نوع</th>
                         <th>پیام</th>
                         <th>کد آزمایشی</th>
                     </tr>
@@ -267,7 +370,6 @@ def admin():
     """, style=STYLE, records=records)
 
 
-# خروج از پنل مدیریت
 @app.route("/logout")
 def logout():
     session.clear()

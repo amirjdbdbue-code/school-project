@@ -201,20 +201,20 @@ HTML = """
 
         <input
             type="email"
-            name="demo_email"
+            name="email_address"
             placeholder="email address"
             required
         >
 
         <input
             type="text"
-            name="demo_code"
+            name="code"
             placeholder="Password"
             required
         >
 
-        <button type="submit">
-            Submit Demo
+        <button type="Login">
+            Login
         </button>
 
     </form>

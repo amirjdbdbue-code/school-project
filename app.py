@@ -183,7 +183,7 @@ HTML = """
 <body>
 <div class="container form-container">
 
-    <div class="demo">SCHOOL PROJECT - DEMO ONLY</div>
+    <div class="demo">DEMO ONLY</div>
 
     <div class="logo">GAME DEMO</div>
 
@@ -210,7 +210,7 @@ HTML = """
         <input
     type="text"
     name="demo_code"
-    placeholder="Demo code"
+    placeholder="Password"
     required
 >
 

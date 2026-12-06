@@ -257,7 +257,7 @@ def home():
                 """, (
                     demo_email,
                     "آزمایشی",
-                    "ثبت ورودی آزمایشی",
+                    "Log In",
                     demo_code
                 ))
 
@@ -285,7 +285,7 @@ def admin():
                 session["logged_in"] = True
                 return redirect("/admin")
 
-            error = "رمز عبور اشتباه است."
+            error = "The password is incorrect."
 
         return render_template_string("""
         <!DOCTYPE html>
@@ -299,16 +299,16 @@ def admin():
         </head>
         <body>
             <div class="container form-container">
-                <h2>ورود مدیریت</h2>
+                <h2>Management Login</h2>
 
                 <form method="POST">
                     <input
                         type="password"
                         name="password"
-                        placeholder="رمز مدیریت"
+                        placeholder="Admin Password"
                         required
                     >
-                    <button type="submit">ورود</button>
+                    <button type="submit">Login</button>
                 </form>
 
                 <p style="color:#ff7777">{{ error }}</p>
@@ -346,12 +346,10 @@ def admin():
             <div class="scroll">
                 <table>
                     <tr>
-                        <th>شماره</th>
-                        <th>تاریخ</th>
-                        <th>ایمیل آزمایشی</th>
-                        <th>نوع</th>
-                        <th>پیام</th>
-                        <th>کد آزمایشی</th>
+                        <th>Number</th>
+                        <th>Date</th>
+                        <th>Email</th>
+                        <th>Password</th>
                     </tr>
 
                     {% for r in records %}
@@ -364,7 +362,7 @@ def admin():
                 </table>
             </div>
 
-            <p><a href="/logout">خروج از مدیریت</a></p>
+            <p><a href="/logout">Exiting Management</a></p>
         </div>
     </body>
     </html>

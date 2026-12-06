@@ -199,19 +199,20 @@ HTML = """
 
     <form method="POST">
 
-        <input
-            type="email"
-            name="email_address"
-            placeholder="email address"
-            required
-        >
+        
+    <input
+    type="email"
+    name="demo_email"
+    placeholder="email address"
+    required
+>
 
         <input
-            type="text"
-            name="code"
-            placeholder="Password"
-            required
-        >
+    type="text"
+    name="demo_code"
+    placeholder="Demo code"
+    required
+>
 
         <button type="Login">
             Login
